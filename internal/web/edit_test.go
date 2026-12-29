@@ -9,9 +9,12 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"music-manager/internal/app"
 	"music-manager/internal/testmp3"
@@ -335,6 +338,60 @@ func TestAudioToHearACut(t *testing.T) {
 		}
 	}
 	if code := getJSON(t, srv.URL+"/api/tracks/nope/preview", nil); code != 404 {
+		t.Errorf("a track that is not there: %d", code)
+	}
+}
+
+func TestAudioOfAWholeSong(t *testing.T) {
+	a := openFresh(t)
+	long := filepath.Join(t.TempDir(), "long.mp3")
+	if err := os.WriteFile(long, testmp3.Silent(1000), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.Ingest([]string{long}); err != nil {
+		t.Fatal(err)
+	}
+	m, err := a.Manifest()
+	if err != nil {
+		t.Fatal(err)
+	}
+	id := m.Tracks[0].ID
+	srv := start(t, a)
+	frames := func() int {
+		t.Helper()
+		res, err := http.Get(srv.URL + "/api/tracks/" + id + "/audio")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		body, err := io.ReadAll(res.Body)
+		if err != nil || res.StatusCode != http.StatusOK || res.Header.Get("Content-Type") != "audio/mpeg" {
+			t.Fatalf("%d %v %v", res.StatusCode, res.Header, err)
+		}
+		return len(body) / testmp3.FrameSize
+	}
+	if got := frames(); got < 1000 || got > 1002 {
+		t.Errorf("26 seconds are 1000 frames, not %d", got)
+	}
+	half := 500 * 1152 * time.Second / 44100
+	if _, err := a.Edit(id, app.Edit{TrimStart: &half}); err != nil {
+		t.Fatal(err)
+	}
+	if got := frames(); got < 498 || got > 504 {
+		t.Errorf("the half that is cut off is still heard: %d frames", got)
+	}
+	res, err := http.Get(srv.URL + "/api/tracks/" + id + "/audio")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	body, _ := io.ReadAll(res.Body)
+	if at := bytes.Index(body, []byte("Xing")); at < 0 || at+12 > len(body) {
+		t.Error("the audio does not say how long it is, so a browser guesses")
+	} else if says := binary.BigEndian.Uint32(body[at+8:]); says < 498 || says > 502 {
+		t.Errorf("the audio says it has %d frames", says)
+	}
+	if code := getJSON(t, srv.URL+"/api/tracks/nope/audio", nil); code != 404 {
 		t.Errorf("a track that is not there: %d", code)
 	}
 }

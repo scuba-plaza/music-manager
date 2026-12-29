@@ -5,6 +5,7 @@ import { loadLibrary } from './library';
 import { pointRow } from './actions';
 import { fail, setStatus } from './status';
 import { chooseCover, removeCover } from './cover';
+import { pauseMusic } from './player';
 import { currentField, fieldIndex, fieldList, isTrack, nudgeable } from './inspector';
 import { useApp, type EditState } from './store';
 import { ancestorKeys, rowByKey } from './tree';
@@ -205,6 +206,7 @@ export async function hear(): Promise<void> {
   if (cut === undefined || stopPlaying()) {
     return;
   }
+  pauseMusic();
   const playing = { id: cut.id, field: cut.key };
   useApp.setState({ playing });
   setStatus('Cutting the preview…');

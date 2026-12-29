@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"image"
 	"io"
+	"math"
 	"net/http"
 	"os"
 	"strconv"
@@ -35,6 +36,7 @@ func (s *Server) editRoutes() {
 	m.HandleFunc("POST /api/tracks/{id}/path", s.pathPreview)
 	m.HandleFunc("GET /api/tracks/{id}/copyable", s.copyable)
 	m.HandleFunc("GET /api/tracks/{id}/preview", s.previewAudio)
+	m.HandleFunc("GET /api/tracks/{id}/audio", s.wholeAudio)
 	m.HandleFunc("PUT /api/cover", s.putCover)
 	m.HandleFunc("DELETE /api/cover", s.deleteCover)
 	m.HandleFunc("PATCH /api/group", s.setGroupField)
@@ -465,6 +467,14 @@ func (s *Server) previewAudio(w http.ResponseWriter, r *http.Request) {
 			window = time.Duration(secs * float64(time.Second))
 		}
 	}
+	s.serveAudio(w, r, edge, window)
+}
+
+func (s *Server) wholeAudio(w http.ResponseWriter, r *http.Request) {
+	s.serveAudio(w, r, app.EdgeStart, math.MaxInt64)
+}
+
+func (s *Server) serveAudio(w http.ResponseWriter, r *http.Request, edge app.Edge, window time.Duration) {
 	path, cleanup, err := s.app.PreviewTrim(r.PathValue("id"), edge, window)
 	if err != nil {
 		fail(w, http.StatusNotFound, err)

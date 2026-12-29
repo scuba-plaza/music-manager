@@ -407,3 +407,9 @@ export function slowAnswer(): { response: Response; finish: (body: unknown) => v
   vi.spyOn(response, 'json').mockReturnValue(body);
   return { response, finish };
 }
+
+export function silentMp3(seconds: number): Blob {
+  const frame = new Uint8Array(417);
+  frame.set([0xff, 0xfb, 0x90, 0x00]);
+  return new Blob(Array.from({ length: Math.ceil((seconds * 16000) / frame.length) }, () => frame), { type: 'audio/mpeg' });
+}

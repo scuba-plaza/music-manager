@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { Inspector } from './components/Inspector';
+import { PlayerBar } from './components/PlayerBar';
 import { Split } from './components/Split';
 import { Tree } from './components/Tree';
 import { installKeys } from './keys/dispatch';
@@ -39,6 +40,7 @@ export function App() {
         left={<Tree />}
         right={<Inspector />}
       />
+      <PlayerBar />
       <Footer />
       <OverlayHost />
     </div>

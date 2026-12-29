@@ -139,6 +139,11 @@ const inTheFields: readonly [string, ActionName][] = [
 ];
 
 const inBoth: readonly [string, ActionName][] = [
+  ['x', 'play'],
+  ['z', 'trackBefore'],
+  ['b', 'trackAfter'],
+  [',', 'seekBack'],
+  ['.', 'seekOn'],
   ['Tab', 'toggleFocus'],
   ['v', 'paste'],
   ['/', 'focusFilter'],
@@ -209,11 +214,9 @@ describe('what is gone', () => {
   const gone: [string, Partial<KeyEventLike>][] = [
     ['PageUp', {}],
     ['PageDown', {}],
-    ['z', {}],
     ['+', {}],
     ['=', {}],
     ['-', {}],
-    ['x', {}],
     ['0', {}],
     ['[', {}],
     [']', {}],
@@ -301,6 +304,7 @@ describe('the footer hints', () => {
       { keys: 'e', label: 'edit' },
       { keys: 'd', label: 'remove' },
       { keys: 'p', label: 'playlist' },
+      { keys: 'x', label: 'play' },
       { keys: '/', label: 'filter' },
       { keys: 'o', label: 'sort' },
       { keys: '?', label: 'help' },
@@ -315,10 +319,12 @@ describe('the footer hints', () => {
     expect(labels(state({ lib: undoable })).indexOf('u undo')).toBe(labels(state({ lib: undoable })).indexOf('o sort') + 1);
   });
 
-  it('esc in the tree clears the filter before the marks, and shows only when there is one of them', () => {
+  it('esc in the tree clears the filter, then the marks, then stops the music, and shows only when there is one of them', () => {
     const esc = (s: AppState) => hintsFor(s).find((h) => h.keys === 'esc')?.label;
     expect(esc(state())).toBeUndefined();
-    expect(esc(state({ marks: new Set(['t1']) }))).toBe('clear marks');
+    const player = { tracks: [{ id: 't1', title: 'So What', artist: 'Miles Davis' }], at: 0, list: 'a', from: 'Kind of Blue' };
+    expect(esc(state({ player }))).toBe('stop');
+    expect(esc(state({ player, marks: new Set(['t1']) }))).toBe('clear marks');
     expect(esc(state({ filter: 'bach', marks: new Set(['t1']) }))).toBe('clear filter');
   });
 
@@ -382,14 +388,15 @@ describe('the footer hints', () => {
 });
 
 describe('the help pages', () => {
-  it('come in the order of the old help', () => {
-    expect(helpPages().map((p) => p.page)).toEqual(['Moving', 'Editing', 'Marking', 'Library']);
+  it('come in this order', () => {
+    expect(helpPages().map((p) => p.page)).toEqual(['Moving', 'Playing', 'Editing', 'Marking', 'Library']);
   });
 
   it.each([
     ['Library', 'u U', 'undo / redo'],
     ['Moving', '↑↓  k j', 'move'],
     ['Moving', 'Home End  g G', 'top / bottom'],
+    ['Playing', 'z b', 'the track before / after'],
     ['Editing', '1-4', "a track's tab by its number: Details, Audio, Latin, Device"],
     ['Editing', '←→', 'nudge 0.1 s or 1.5 dB'],
     ['Editing', 'Shift+← Shift+→', 'nudge 1 s or 6 dB'],

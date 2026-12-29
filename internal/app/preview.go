@@ -53,6 +53,9 @@ func (a *App) PreviewTrim(id string, edge Edge, window time.Duration) (path stri
 	if err != nil {
 		return "", nil, err
 	}
+	if clip, err = mp3.Render(clip, mp3.TagSet{}); err != nil {
+		return "", nil, err
+	}
 
 	f, err := os.CreateTemp("", "mm-preview-*.mp3")
 	if err != nil {

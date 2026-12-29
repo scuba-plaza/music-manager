@@ -25,6 +25,14 @@ export interface EditState {
   wrong?: Readonly<Record<string, string>>;
 }
 
+export interface Player {
+  tracks: readonly { id: string; title: string; artist: string }[];
+  at: number;
+  list: string;
+  from: string;
+  src?: string;
+}
+
 export interface AppState {
   info: InfoView | null;
   lib: LibraryResponse | null;
@@ -41,6 +49,7 @@ export interface AppState {
   detailError: string;
   edit: EditState | null;
   playing: { id: string; field: string; src?: string } | null;
+  player: Player | null;
   profile: string;
   status: { text: string; kind: '' | 'bad' | 'good' };
   overlay: OverlayState | null;
@@ -92,6 +101,7 @@ export const useApp = create<AppState>()(() => ({
   detailError: '',
   edit: null,
   playing: null,
+  player: null,
   profile: '',
   status: { text: '', kind: '' },
   overlay: null,

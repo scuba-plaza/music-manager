@@ -72,6 +72,16 @@ function rowsBelow(rows: readonly RowView[], row: RowView): RowView[] {
   return below;
 }
 
+export function trackRows(rows: readonly RowView[], row: RowView): RowView[] {
+  const near = row.kind === 'track' ? rows.filter((other) => other.parent === row.parent) : rowsBelow(rows, row);
+  return near.filter((other) => other.trackId !== undefined);
+}
+
+export function artistOf(rows: readonly RowView[], row: RowView): string {
+  const above = new Set(ancestorKeys(rows, row));
+  return row.detail ?? rows.find((other) => above.has(other.key) && other.artist !== undefined)?.artist ?? '';
+}
+
 export function idsOf(rows: readonly RowView[], row: RowView): string[] {
   if (row.kind === 'track') {
     return row.trackId === undefined ? [] : [row.trackId];

@@ -10,7 +10,7 @@ export interface Hint {
   label: string;
 }
 
-type HelpPage = 'Moving' | 'Editing' | 'Marking' | 'Library';
+type HelpPage = 'Moving' | 'Playing' | 'Editing' | 'Marking' | 'Library';
 
 export type ActionName =
   | 'moveUp'
@@ -44,6 +44,11 @@ export type ActionName =
   | 'nudgeDownMore'
   | 'nudgeUpMore'
   | 'hear'
+  | 'play'
+  | 'trackBefore'
+  | 'trackAfter'
+  | 'seekBack'
+  | 'seekOn'
   | 'copyField'
   | 'toggleFocus'
   | 'focusFilter'
@@ -160,6 +165,12 @@ export const bindings: readonly Binding[] = [
   },
   { keys: ['c'], scope: 'inspector', action: 'copyField', hint: { label: 'copy', when: onTrack }, help: { page: 'Editing', text: 'copy the selected field' } },
 
+  { keys: ['x'], scope: 'common', action: 'play', hint: { label: 'play', when: inTree }, help: { page: 'Playing', text: 'play the selected track; on the track that plays, pause and go on' } },
+  { keys: ['z'], scope: 'common', action: 'trackBefore', help: { page: 'Playing', text: 'the track before / after' } },
+  { keys: ['b'], scope: 'common', action: 'trackAfter', help: { page: 'Playing', text: 'the track before / after' } },
+  { keys: [','], scope: 'common', action: 'seekBack', help: { page: 'Playing', text: '10 s back / on' } },
+  { keys: ['.'], scope: 'common', action: 'seekOn', help: { page: 'Playing', text: '10 s back / on' } },
+
   { keys: ['Tab'], scope: 'common', action: 'toggleFocus', help: { page: 'Moving', text: 'the other pane' } },
   { keys: ['v'], scope: 'common', action: 'paste', hint: { label: 'paste', when: inInspector }, help: { page: 'Marking', text: 'paste them; ctrl+v with a picture sets the cover' } },
   { keys: ['/'], scope: 'common', action: 'focusFilter', hint: { label: 'filter', when: inTree }, help: { page: 'Moving', text: 'filter (esc clears it)' } },
@@ -175,10 +186,10 @@ export const bindings: readonly Binding[] = [
     scope: 'common',
     action: 'escape',
     hint: {
-      label: (s) => (inInspector(s) ? 'back' : s.filter ? 'clear filter' : 'clear marks'),
-      when: (s) => inInspector(s) || s.filter !== '' || s.marks.size > 0,
+      label: (s) => (inInspector(s) ? 'back' : s.filter ? 'clear filter' : s.marks.size > 0 ? 'clear marks' : 'stop'),
+      when: (s) => inInspector(s) || s.filter !== '' || s.marks.size > 0 || s.player !== null,
     },
-    help: { page: 'Moving', text: 'back to the tree, or clear the filter, or the marks' },
+    help: { page: 'Moving', text: 'back to the tree, or clear the filter, or the marks, or stop the music' },
   },
   { keys: ['?'], scope: 'common', action: 'help', hint: { label: 'help' }, help: { page: 'Library', text: 'this help' } },
 ];
@@ -299,7 +310,7 @@ export function hintsFor(s: AppState): readonly Hint[] {
   }));
 }
 
-const pages: readonly HelpPage[] = ['Moving', 'Editing', 'Marking', 'Library'];
+const pages: readonly HelpPage[] = ['Moving', 'Playing', 'Editing', 'Marking', 'Library'];
 
 function helpKeys(group: readonly Binding[]): string {
   const width = Math.max(...group.map((b) => b.keys.length));

@@ -9,6 +9,7 @@ import { bulkEdit, copyField, history, moveTrack, paste, remove, renumber } from
 import { openAdd } from './add';
 import { openDoctor } from './doctor';
 import { openFormats } from './formats';
+import { play, seekBy, skip, stopMusic } from './player';
 import { openSync } from './sync';
 import { setStatus } from './status';
 import { useApp, type Focus } from './store';
@@ -254,6 +255,8 @@ function escape(): void {
     setFilter('');
   } else if (marks.size > 0) {
     useApp.setState({ marks: new Set() });
+  } else {
+    stopMusic();
   }
 }
 
@@ -369,6 +372,21 @@ export function run(action: ActionName): void {
       break;
     case 'hear':
       void hear();
+      break;
+    case 'play':
+      play();
+      break;
+    case 'trackBefore':
+      skip(-1);
+      break;
+    case 'trackAfter':
+      skip(1);
+      break;
+    case 'seekBack':
+      seekBy(-10);
+      break;
+    case 'seekOn':
+      seekBy(10);
       break;
     case 'copyField':
       copyField();
