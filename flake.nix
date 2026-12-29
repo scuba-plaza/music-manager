@@ -1,7 +1,7 @@
 {
   description = "Manage a music library for an MP3 player";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
   outputs =
     { self, nixpkgs }:
@@ -43,10 +43,9 @@
             pnpm
             yt-dlp
             ffmpeg
-            playwright-driver.browsers
           ];
-          PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
-          PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
+          MM_CHROMIUM = pkgs.lib.getExe pkgs.chromium;
+          shellHook = "unset LD_LIBRARY_PATH";
         };
       });
 
